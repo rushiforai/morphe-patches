@@ -219,7 +219,7 @@ val BATTERYGURU_COMMUNITY_COMPATIBILITY = Compatibility(
         packageName = "com.paget96.batteryguru",
         apkFileType = ApkFileType.XAPK,
         appIconColor = 0x1B7080,
-        targets = listOf(AppTarget(version = "2.5.0.9", versionCode = 741))
+        targets = listOf(AppTarget(version = "2.5.0.9", versionCode = 741), AppTarget(version = "2.5.1.5", versionCode = 750))
     )
 
 val BATTERYGURU_COMPATIBILITY = Compatibility(
@@ -227,7 +227,7 @@ val BATTERYGURU_COMPATIBILITY = Compatibility(
         packageName = "com.paget96.batteryguru",
         apkFileType = ApkFileType.XAPK,
         appIconColor = 0x1B7080,
-        targets = listOf(AppTarget(version = "2.5.0.9", versionCode = 741))
+        targets = listOf(AppTarget(version = "2.5.0.9", versionCode = 741), AppTarget(version = "2.5.1.5", versionCode = 750))
     )
 
 val BATTERYPODS_COMPATIBILITY = Compatibility(
