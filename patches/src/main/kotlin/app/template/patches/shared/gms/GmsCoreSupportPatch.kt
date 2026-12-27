@@ -19,12 +19,15 @@ import org.w3c.dom.Element
 import org.w3c.dom.Node
 import java.net.URI
 
-// Default vendor — MicroG RE / standard GmsCore. Pass a different value for other forks
-// (e.g. "app.morphe" for Morphe GmsCore).
-const val DEFAULT_GMS_CORE_VENDOR = "app.revanced.android.gms"
+// Package name of Morphe MicroG 8.0 and later. Older versions use "app.revanced.android.gms".
+const val DEFAULT_GMS_CORE_VENDOR = "app.morphe.android.gms"
+
+// Tells MicroG which MicroG package this app uses. The name is the same for every MicroG,
+// and Morphe MicroG 8.0 checks it to find apps that still need the old version.
+private const val MICROG_PACKAGE_NAME_METADATA = "app.revanced.MICROG_PACKAGE_NAME"
 
 // Derive the vendor group prefix for com.google.* rewrites
-// e.g. "app.revanced.android.gms" → "app.revanced"
+// e.g. "app.morphe.android.gms" -> "app.morphe"
 private fun gmsVendorGroup(vendor: String): String = when {
     vendor.endsWith(".android.gms") -> vendor.removeSuffix(".android.gms")
     vendor.endsWith(".manager") -> vendor.removeSuffix(".manager")
@@ -87,6 +90,8 @@ private val GMS_PERMISSIONS = setOf(
     "com.google.android.providers.gsf.permission.READ_GSERVICES",
 )
 
+// The Firebase auth and dynamic links services are not included, because MicroG declares them
+// with their original com.google names.
 private val GMS_ACTIONS = setOf(
     "com.google.android.c2dm.intent.RECEIVE",
     "com.google.android.c2dm.intent.REGISTER",
@@ -154,8 +159,6 @@ private val GMS_ACTIONS = setOf(
     "com.google.android.gms.wearable.BIND",
     "com.google.android.gms.wearable.DATA_CHANGED",
     "com.google.android.gsf.action.GET_GLS",
-    "com.google.firebase.auth.api.gms.service.START",
-    "com.google.firebase.dynamiclinks.service.START",
     "com.google.iid.TOKEN_REQUEST",
 )
 
@@ -182,7 +185,7 @@ private val APP_AUTHORITIES = mutableSetOf<String>()
 
 /**
  * Resource-only half of GmsCore support. Injects spoofing metadata into AndroidManifest so
- * MicroG RE (or any GmsCore fork) can present itself as Google Play Services to this app.
+ * Morphe MicroG (or any GmsCore fork) can present itself as Google Play Services to this app.
  *
  * Works for any app — not just Google apps. If the app just needs signature spoofing and
  * doesn't have GMS string constants in its DEX, use this alone instead of [gmsCoreSupportPatch].
@@ -191,22 +194,22 @@ private val APP_AUTHORITIES = mutableSetOf<String>()
  * @param spoofedPackageSignature SHA-256 of Google's release signing cert for [originalPackageName].
  * @param patchedPackageName New package name in the patched build (defaults to [originalPackageName]).
  * @param gmsCoreVendor Vendor group ID of the GmsCore build installed on the device.
- *   - `"app.revanced"` (default) — MicroG RE / standard GmsCore
- *   - `"app.morphe"` — Morphe GmsCore fork
+ *   - `"app.morphe"` (default) - Morphe MicroG 8.0 and later
+ *   - `"app.revanced"` - MicroG 7 and older
  *   - Any other fork's group ID
  */
 fun gmsCoreSupportResourcePatch(
     originalPackageName: String,
     spoofedPackageSignature: String,
     patchedPackageName: String = originalPackageName,
-    gmsCoreVendor: String = DEFAULT_GMS_CORE_VENDOR,
+    gmsCoreVendor: String = gmsVendorGroup(DEFAULT_GMS_CORE_VENDOR),
 ) = resourcePatch {
     execute {
         document("AndroidManifest.xml").use { doc ->
             val manifestNode = doc.getElementsByTagName("manifest").item(0)
             val applicationNode = doc.getElementsByTagName("application").item(0)
 
-            // FAKE_PACKAGE_SIGNATURE permission — MicroG RE reads this to enable spoofing.
+            // FAKE_PACKAGE_SIGNATURE permission - MicroG reads this to enable spoofing.
             val existingPerms = doc.getElementsByTagName("uses-permission")
             val permAlreadyAdded = (0 until existingPerms.length).any { i ->
                 existingPerms.item(i).attributes
@@ -268,7 +271,7 @@ fun gmsCoreSupportResourcePatch(
                 spoofedPackageSignature,
             )
             applicationNode.upsertMeta(
-                "$gmsCoreVendor.MICROG_PACKAGE_NAME",
+                MICROG_PACKAGE_NAME_METADATA,
                 "$gmsCoreVendor.android.gms",
             )
         }
@@ -299,7 +302,7 @@ val gmsCorePatch = bytecodePatch(
 
         Does not work for: Android 14+ Credential Manager sign-in (most modern third-party apps), Play Integrity / SafetyNet checks, or apps with custom auth.
 
-        Requires MicroG RE installed. Apply with Original app certificate patch.
+        Requires Morphe MicroG 8.0 or newer installed. Apply with Original app certificate patch.
     """.trimIndent(),
     default = false,
 ) {
@@ -308,10 +311,10 @@ val gmsCorePatch = bytecodePatch(
     // Optional — if left blank, SPOOFED_PACKAGE_SIGNATURE meta-data is not injected.
 val gmsCoreVendorOption by stringOption(
         key = "gmsCoreVendor",
-        default = "app.revanced.android.gms",
+        default = DEFAULT_GMS_CORE_VENDOR,
         values = mapOf(
-            "app.revanced.android.gms (default)" to "app.revanced.android.gms",
-            "app.morphe.android.gms" to "app.morphe.android.gms",
+            "app.morphe.android.gms (default)" to DEFAULT_GMS_CORE_VENDOR,
+            "app.revanced.android.gms (MicroG 7 and older)" to "app.revanced.android.gms",
             "app.morphe.manager" to "app.morphe.manager",
             "app.revanced.manager" to "app.revanced.manager",
             "app.rvx.manager" to "app.rvx.manager",
@@ -384,7 +387,7 @@ val gmsCoreVendorOption by stringOption(
                     val manifestNode = doc.getElementsByTagName("manifest").item(0)
                     val applicationNode = doc.getElementsByTagName("application").item(0)
 
-                    // FAKE_PACKAGE_SIGNATURE permission for MicroG RE.
+                    // FAKE_PACKAGE_SIGNATURE permission for MicroG.
                     val existingPerms = doc.getElementsByTagName("uses-permission")
                     val permAdded = (0 until existingPerms.length).any { i ->
                         existingPerms.item(i).attributes
@@ -415,8 +418,16 @@ val gmsCoreVendorOption by stringOption(
                     }
 
                     applicationNode.upsertMeta("$vendor.SPOOFED_PACKAGE_NAME", originalPackageName)
-                    if (sig != null) applicationNode.upsertMeta("$vendor.SPOOFED_PACKAGE_SIGNATURE", sig)
-                    applicationNode.upsertMeta("$vendor.MICROG_PACKAGE_NAME", vendor)
+                    // MicroG compares the signature with lowercase hex.
+                    if (sig != null) applicationNode.upsertMeta("$vendor.SPOOFED_PACKAGE_SIGNATURE", sig.lowercase())
+                    applicationNode.upsertMeta(MICROG_PACKAGE_NAME_METADATA, vendor)
+
+                    // Without this the app cannot find MicroG on Android 11+.
+                    val queries = doc.getElementsByTagName("queries").item(0)
+                        ?: manifestNode.appendChild(doc.createElement("queries"))
+                    queries.appendChild(
+                        doc.createElement("package").apply { setAttribute("android:name", vendor) },
+                    )
 
                     // Rewrite GMS permissions (com.google.* → vendor) and, when the app is being
                     // renamed, the app's own declared permissions/authorities so the manifest stays
@@ -465,8 +476,6 @@ val gmsCoreVendorOption by stringOption(
                 // Manifest text rewrites.
                 val manifestFile = get("AndroidManifest.xml")
                 var text = manifestFile.readText()
-                if ("</queries>" in text && vendor !in text)
-                    text = text.replace("</queries>", "<package android:name=\"$vendor\"/></queries>")
                 // c2dm rewrite only makes sense for app.revanced/app.morphe style vendors
                 if (!vendor.contains("microg") && !vendor.startsWith("com.google"))
                     text = text.replace("com.google.android.c2dm", "${vendor.substringBeforeLast(".")}.c2dm")
@@ -485,14 +494,14 @@ val gmsCoreVendorOption by stringOption(
     execute {
         val vendor = gmsCoreVendorOption ?: DEFAULT_GMS_CORE_VENDOR
         // Derive the vendor group prefix for com.google.* rewrites
-        // e.g. "app.revanced.android.gms" → "app.revanced"
+        // e.g. "app.morphe.android.gms" -> "app.morphe"
         val vendorGroup = gmsVendorGroup(vendor)
         val isRenaming = resolvedPackageName.isNotEmpty() && resolvedPackageName != originalPackageName
 
         val rewriteStrings = buildMap<String, String> {
             put("com.google", vendorGroup)
             put("com.google.android.gms", vendor)
-            // MicroG RE registers the subscribedfeeds provider under <vendor>.android.gsf.subscribedfeeds.
+            // MicroG registers the subscribedfeeds provider under <vendor>.android.gsf.subscribedfeeds.
             put("subscribedfeeds", "$vendorGroup.android.gsf.subscribedfeeds")
             (GMS_PERMISSIONS + GMS_ACTIONS + GMS_AUTHORITIES).forEach { s ->
                 if (s != "subscribedfeeds") put(s, s.replace("com.google", vendorGroup))
