@@ -35,10 +35,10 @@ private fun gmsVendorGroup(vendor: String): String = when {
 }
 
 private const val EXTENSION_CLASS =
-    "Lapp/template/extension/extension/GmsCoreSupportPatch;"
+    "Lapp/template/extension/extension/MicroGSupportPatch;"
 
 // Patches getGmsCoreVendorGroupId() in the extension to return the user's chosen vendor group.
-private val GmsCoreSupportFingerprint = Fingerprint(
+private val MicroGSupportFingerprint = Fingerprint(
     custom = { method: Method, classDef: ClassDef ->
         classDef.type == EXTENSION_CLASS && method.name == "getGmsCoreVendorGroupId"
     },
@@ -58,12 +58,12 @@ private val OriginalPackageNameFingerprint = Fingerprint(
 private var activityClassSuffix: String? = null
 
 private val ActivityOnCreateFingerprint = Fingerprint(
+    name = "onCreate",
     returnType = "V",
     parameters = listOf("Landroid/os/Bundle;"),
     custom = { method: Method, classDef: ClassDef ->
-        method.name == "onCreate" &&
-            (activityClassSuffix?.let { classDef.type.endsWith(it) }
-                ?: classDef.superclass?.endsWith("Activity;") == true)
+        activityClassSuffix?.let { classDef.type.endsWith(it) }
+                ?: classDef.superclass?.endsWith("Activity;") == true
     },
 )
 
@@ -184,11 +184,11 @@ private val APP_PERMISSIONS = mutableSetOf(
 private val APP_AUTHORITIES = mutableSetOf<String>()
 
 /**
- * Resource-only half of GmsCore support. Injects spoofing metadata into AndroidManifest so
+ * Resource-only half of MicroG support. Injects spoofing metadata into AndroidManifest so
  * Morphe MicroG (or any GmsCore fork) can present itself as Google Play Services to this app.
  *
  * Works for any app — not just Google apps. If the app just needs signature spoofing and
- * doesn't have GMS string constants in its DEX, use this alone instead of [gmsCoreSupportPatch].
+ * doesn't have GMS string constants in its DEX, use this alone instead of [microGSupportPatch].
  *
  * @param originalPackageName Original (Google) package name this app should impersonate.
  * @param spoofedPackageSignature SHA-256 of Google's release signing cert for [originalPackageName].
@@ -198,7 +198,7 @@ private val APP_AUTHORITIES = mutableSetOf<String>()
  *   - `"app.revanced"` - MicroG 7 and older
  *   - Any other fork's group ID
  */
-fun gmsCoreSupportResourcePatch(
+fun microGSupportResourcePatch(
     originalPackageName: String,
     spoofedPackageSignature: String,
     patchedPackageName: String = originalPackageName,
@@ -279,12 +279,12 @@ fun gmsCoreSupportResourcePatch(
 }
 
 /**
- * Universal GmsCore / MicroG support patch — shows in Morphe for **any** app, no wrapper needed.
+ * Universal MicroG support patch - shows in Morphe for **any** app, no wrapper needed.
  *
  * Works like `changePackageNamePatch`: no `compatibleWith()` restriction, no per-app declaration.
  * The user picks it from the patch list and fills in two options.
  *
- * The factory [gmsCoreSupportResourcePatch] still exists for app-specific patches that
+ * The factory [microGSupportResourcePatch] still exists for app-specific patches that
  * want to hardcode values in code instead of relying on user options.
  *
  * Options exposed to the user in Morphe:
@@ -293,8 +293,8 @@ fun gmsCoreSupportResourcePatch(
  *
  * `originalPackageName` is read directly from AndroidManifest at patch time — no code needed.
  */
-val gmsCorePatch = bytecodePatch(
-    name = "GmsCore support (MicroG)",
+val microGSupportPatch = bytecodePatch(
+    name = "MicroG support (universal)",
     description = """
         Routes Google Play Services calls through MicroG instead of real GPS.
 
@@ -586,7 +586,7 @@ val gmsCoreVendorOption by stringOption(
         }
 
         // Patch extension: getGmsCoreVendorGroupId() → return "<vendor group>"
-        GmsCoreSupportFingerprint.methodOrNull?.apply {
+        MicroGSupportFingerprint.methodOrNull?.apply {
             addInstruction(0, "return-object v0")
             addInstruction(0, "const-string v0, \"$vendorGroup\"")
             println("GmsCore extension: getGmsCoreVendorGroupId() patched → \"$vendorGroup\"")
