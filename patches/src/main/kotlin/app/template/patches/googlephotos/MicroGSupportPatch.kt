@@ -29,7 +29,7 @@ private const val GMS_CORE_VENDOR_GROUP = "app.morphe"
 private const val GMS_CORE_PACKAGE = "$GMS_CORE_VENDOR_GROUP.android.gms"
 
 private const val LEGACY_MARS_AUTHORITY = "app.revanced.android.apps.photos.api.mars"
-private const val EXTENSION_CLASS = "Lapp/template/extension/extension/GmsCoreSupportPatch;"
+private const val EXTENSION_CLASS = "Lapp/template/extension/extension/MicroGSupportPatch;"
 private var resolvedPackageName = DEFAULT_PATCHED_PACKAGE_NAME
 private var resolvedMarsAuthority = marsAuthorityFor(DEFAULT_PATCHED_PACKAGE_NAME)
 
@@ -191,15 +191,13 @@ private val GooglePhotosHomeActivityOnCreateFingerprint = Fingerprint(
 )
 
 private val GmsCoreVendorGroupFingerprint = Fingerprint(
-    custom = { method: Method, classDef: ClassDef ->
-        classDef.type == EXTENSION_CLASS && method.name == "getGmsCoreVendorGroupId"
-    },
+    definingClass = EXTENSION_CLASS,
+    name = "getGmsCoreVendorGroupId"
 )
 
 private val OriginalPackageNameFingerprint = Fingerprint(
-    custom = { method: Method, classDef: ClassDef ->
-        classDef.type == EXTENSION_CLASS && method.name == "getOriginalPackageName"
-    },
+    definingClass = EXTENSION_CLASS,
+    name = "getOriginalPackageName"
 )
 
 // NOTE: GooglePlayUtilityFingerprint was removed in 7.86 — the "MetadataValueReader" and
@@ -216,10 +214,9 @@ private val ServiceCheckFingerprint = Fingerprint(
 
 // Based on RookieEnough/De-Vanced Google Photos GmsCore support patch.
 @Suppress("unused")
-val googlePhotosGmsCoreSupportPatch = bytecodePatch(
-    name = "GmsCore support",
+val googlePhotosMicroGSupportPatch = bytecodePatch(
+    name = "MicroG support",
     description = "Adds MicroG support metadata for Google Photos. Requires Morphe MicroG 8.0 or newer.",
-    default = true,
 ) {
     compatibleWith(GOOGLE_PHOTOS_COMPATIBILITY)
     extendWith("extensions/extension.mpe")
