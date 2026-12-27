@@ -3,6 +3,7 @@ package app.template.extension.extension;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.util.Log;
 import android.widget.Toast;
 
 /**
@@ -21,7 +22,7 @@ public class GmsCoreSupportPatch {
     }
 
     private static String getGmsCoreVendorGroupId() {
-        return "app.revanced"; // Patched at build time to return the user-selected vendor.
+        return "app.morphe"; // Patched at build time to return the user-selected vendor.
     }
 
     /**
@@ -54,7 +55,9 @@ public class GmsCoreSupportPatch {
                         Toast.LENGTH_LONG
                 ).show();
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ex) {
+            Log.e("GmsCoreSupportPatch", "checkGmsCore failure", ex);
+        }
     }
 
     public static void checkGmsCore(Activity activity) {

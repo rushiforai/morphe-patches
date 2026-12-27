@@ -23,138 +23,141 @@ import org.w3c.dom.Element
 
 private const val ORIGINAL_PACKAGE_NAME = "com.google.android.apps.photos"
 private const val DEFAULT_PATCHED_PACKAGE_NAME = "app.morphe.android.apps.photos"
-private const val GMS_CORE_VENDOR_GROUP = "app.revanced"
-private const val GMS_CORE_PACKAGE = "app.revanced.android.gms"
+
+// Package name prefix of Morphe MicroG 8.0 and later. Older versions use "app.revanced".
+private const val GMS_CORE_VENDOR_GROUP = "app.morphe"
+private const val GMS_CORE_PACKAGE = "$GMS_CORE_VENDOR_GROUP.android.gms"
+
 private const val LEGACY_MARS_AUTHORITY = "app.revanced.android.apps.photos.api.mars"
 private const val EXTENSION_CLASS = "Lapp/template/extension/extension/GmsCoreSupportPatch;"
 private var resolvedPackageName = DEFAULT_PATCHED_PACKAGE_NAME
 private var resolvedMarsAuthority = marsAuthorityFor(DEFAULT_PATCHED_PACKAGE_NAME)
 
+// The Firebase auth and dynamic links services are not included, because MicroG declares them
+// with their original com.google names.
 private val GMS_STRING_REPLACEMENTS = mapOf(
     "com.google" to GMS_CORE_VENDOR_GROUP,
     "com.google.android.gms" to GMS_CORE_PACKAGE,
-    "com.google.android.c2dm.permission.RECEIVE" to "app.revanced.android.c2dm.permission.RECEIVE",
-    "com.google.android.c2dm.permission.SEND" to "app.revanced.android.c2dm.permission.SEND",
-    "com.google.android.gms.auth.api.phone.permission.SEND" to "app.revanced.android.gms.auth.api.phone.permission.SEND",
-    "com.google.android.gms.permission.ACTIVITY_RECOGNITION" to "app.revanced.android.gms.permission.ACTIVITY_RECOGNITION",
-    "com.google.android.gms.permission.AD_ID" to "app.revanced.android.gms.permission.AD_ID",
-    "com.google.android.gms.permission.AD_ID_NOTIFICATION" to "app.revanced.android.gms.permission.AD_ID_NOTIFICATION",
-    "com.google.android.gms.auth.permission.GOOGLE_ACCOUNT_CHANGE" to "app.revanced.android.gms.auth.permission.GOOGLE_ACCOUNT_CHANGE",
-    "com.google.android.gms.locationsharingreporter.periodic.STATUS_UPDATE" to "app.revanced.android.gms.locationsharingreporter.periodic.STATUS_UPDATE",
-    "com.google.android.googleapps.permission.GOOGLE_AUTH" to "app.revanced.android.googleapps.permission.GOOGLE_AUTH",
-    "com.google.android.googleapps.permission.GOOGLE_AUTH.cp" to "app.revanced.android.googleapps.permission.GOOGLE_AUTH.cp",
-    "com.google.android.googleapps.permission.GOOGLE_AUTH.local" to "app.revanced.android.googleapps.permission.GOOGLE_AUTH.local",
-    "com.google.android.googleapps.permission.GOOGLE_AUTH.mail" to "app.revanced.android.googleapps.permission.GOOGLE_AUTH.mail",
-    "com.google.android.googleapps.permission.GOOGLE_AUTH.writely" to "app.revanced.android.googleapps.permission.GOOGLE_AUTH.writely",
-    "com.google.android.gtalkservice.permission.GTALK_SERVICE" to "app.revanced.android.gtalkservice.permission.GTALK_SERVICE",
-    "com.google.android.providers.gsf.permission.READ_GSERVICES" to "app.revanced.android.providers.gsf.permission.READ_GSERVICES",
-    "com.google.android.gms.auth.accounts" to "app.revanced.android.gms.auth.accounts",
-    "com.google.android.gms.chimera" to "app.revanced.android.gms.chimera",
-    "com.google.android.gms.fonts" to "app.revanced.android.gms.fonts",
-    "com.google.android.gms.phenotype" to "app.revanced.android.gms.phenotype",
-    "com.google.android.gsf.gservices" to "app.revanced.android.gsf.gservices",
-    "com.google.settings" to "app.revanced.settings",
-    "com.google.android.c2dm.intent.RECEIVE" to "app.revanced.android.c2dm.intent.RECEIVE",
-    "com.google.android.c2dm.intent.REGISTER" to "app.revanced.android.c2dm.intent.REGISTER",
-    "com.google.android.c2dm.intent.REGISTRATION" to "app.revanced.android.c2dm.intent.REGISTRATION",
-    "com.google.android.c2dm.intent.UNREGISTER" to "app.revanced.android.c2dm.intent.UNREGISTER",
+    "com.google.android.c2dm.permission.RECEIVE" to "app.morphe.android.c2dm.permission.RECEIVE",
+    "com.google.android.c2dm.permission.SEND" to "app.morphe.android.c2dm.permission.SEND",
+    "com.google.android.gms.auth.api.phone.permission.SEND" to "app.morphe.android.gms.auth.api.phone.permission.SEND",
+    "com.google.android.gms.permission.ACTIVITY_RECOGNITION" to "app.morphe.android.gms.permission.ACTIVITY_RECOGNITION",
+    "com.google.android.gms.permission.AD_ID" to "app.morphe.android.gms.permission.AD_ID",
+    "com.google.android.gms.permission.AD_ID_NOTIFICATION" to "app.morphe.android.gms.permission.AD_ID_NOTIFICATION",
+    "com.google.android.gms.auth.permission.GOOGLE_ACCOUNT_CHANGE" to "app.morphe.android.gms.auth.permission.GOOGLE_ACCOUNT_CHANGE",
+    "com.google.android.gms.locationsharingreporter.periodic.STATUS_UPDATE" to "app.morphe.android.gms.locationsharingreporter.periodic.STATUS_UPDATE",
+    "com.google.android.googleapps.permission.GOOGLE_AUTH" to "app.morphe.android.googleapps.permission.GOOGLE_AUTH",
+    "com.google.android.googleapps.permission.GOOGLE_AUTH.cp" to "app.morphe.android.googleapps.permission.GOOGLE_AUTH.cp",
+    "com.google.android.googleapps.permission.GOOGLE_AUTH.local" to "app.morphe.android.googleapps.permission.GOOGLE_AUTH.local",
+    "com.google.android.googleapps.permission.GOOGLE_AUTH.mail" to "app.morphe.android.googleapps.permission.GOOGLE_AUTH.mail",
+    "com.google.android.googleapps.permission.GOOGLE_AUTH.writely" to "app.morphe.android.googleapps.permission.GOOGLE_AUTH.writely",
+    "com.google.android.gtalkservice.permission.GTALK_SERVICE" to "app.morphe.android.gtalkservice.permission.GTALK_SERVICE",
+    "com.google.android.providers.gsf.permission.READ_GSERVICES" to "app.morphe.android.providers.gsf.permission.READ_GSERVICES",
+    "com.google.android.gms.auth.accounts" to "app.morphe.android.gms.auth.accounts",
+    "com.google.android.gms.chimera" to "app.morphe.android.gms.chimera",
+    "com.google.android.gms.fonts" to "app.morphe.android.gms.fonts",
+    "com.google.android.gms.phenotype" to "app.morphe.android.gms.phenotype",
+    "com.google.android.gsf.gservices" to "app.morphe.android.gsf.gservices",
+    "com.google.settings" to "app.morphe.settings",
+    "com.google.android.c2dm.intent.RECEIVE" to "app.morphe.android.c2dm.intent.RECEIVE",
+    "com.google.android.c2dm.intent.REGISTER" to "app.morphe.android.c2dm.intent.REGISTER",
+    "com.google.android.c2dm.intent.REGISTRATION" to "app.morphe.android.c2dm.intent.REGISTRATION",
+    "com.google.android.c2dm.intent.UNREGISTER" to "app.morphe.android.c2dm.intent.UNREGISTER",
     "com.google.android.contextmanager.service.ContextManagerService.START" to
-        "app.revanced.android.contextmanager.service.ContextManagerService.START",
-    "com.google.android.gcm.intent.SEND" to "app.revanced.android.gcm.intent.SEND",
-    "com.google.android.gms.accounts.ACCOUNT_SERVICE" to "app.revanced.android.gms.accounts.ACCOUNT_SERVICE",
+        "app.morphe.android.contextmanager.service.ContextManagerService.START",
+    "com.google.android.gcm.intent.SEND" to "app.morphe.android.gcm.intent.SEND",
+    "com.google.android.gms.accounts.ACCOUNT_SERVICE" to "app.morphe.android.gms.accounts.ACCOUNT_SERVICE",
     "com.google.android.gms.accountsettings.ACCOUNT_PREFERENCES_SETTINGS" to
-        "app.revanced.android.gms.accountsettings.ACCOUNT_PREFERENCES_SETTINGS",
+        "app.morphe.android.gms.accountsettings.ACCOUNT_PREFERENCES_SETTINGS",
     "com.google.android.gms.accountsettings.action.BROWSE_SETTINGS" to
-        "app.revanced.android.gms.accountsettings.action.BROWSE_SETTINGS",
+        "app.morphe.android.gms.accountsettings.action.BROWSE_SETTINGS",
     "com.google.android.gms.accountsettings.action.VIEW_SETTINGS" to
-        "app.revanced.android.gms.accountsettings.action.VIEW_SETTINGS",
+        "app.morphe.android.gms.accountsettings.action.VIEW_SETTINGS",
     "com.google.android.gms.accountsettings.MY_ACCOUNT" to
-        "app.revanced.android.gms.accountsettings.MY_ACCOUNT",
+        "app.morphe.android.gms.accountsettings.MY_ACCOUNT",
     "com.google.android.gms.accountsettings.PRIVACY_SETTINGS" to
-        "app.revanced.android.gms.accountsettings.PRIVACY_SETTINGS",
+        "app.morphe.android.gms.accountsettings.PRIVACY_SETTINGS",
     "com.google.android.gms.accountsettings.SECURITY_SETTINGS" to
-        "app.revanced.android.gms.accountsettings.SECURITY_SETTINGS",
+        "app.morphe.android.gms.accountsettings.SECURITY_SETTINGS",
     "com.google.android.gms.ads.identifier.service.EVENT_ATTESTATION" to
-        "app.revanced.android.gms.ads.identifier.service.EVENT_ATTESTATION",
-    "com.google.android.gms.analytics.service.START" to "app.revanced.android.gms.analytics.service.START",
+        "app.morphe.android.gms.ads.identifier.service.EVENT_ATTESTATION",
+    "com.google.android.gms.analytics.service.START" to "app.morphe.android.gms.analytics.service.START",
     "com.google.android.gms.auth.account.authapi.START" to
-        "app.revanced.android.gms.auth.account.authapi.START",
+        "app.morphe.android.gms.auth.account.authapi.START",
     "com.google.android.gms.auth.account.authenticator.auto.service.START" to
-        "app.revanced.android.gms.auth.account.authenticator.auto.service.START",
+        "app.morphe.android.gms.auth.account.authenticator.auto.service.START",
     "com.google.android.gms.auth.account.authenticator.tv.service.START" to
-        "app.revanced.android.gms.auth.account.authenticator.tv.service.START",
+        "app.morphe.android.gms.auth.account.authenticator.tv.service.START",
     "com.google.android.gms.auth.account.data.service.START" to
-        "app.revanced.android.gms.auth.account.data.service.START",
+        "app.morphe.android.gms.auth.account.data.service.START",
     "com.google.android.gms.auth.api.credentials.service.START" to
-        "app.revanced.android.gms.auth.api.credentials.service.START",
+        "app.morphe.android.gms.auth.api.credentials.service.START",
     "com.google.android.gms.auth.api.identity.service.authorization.START" to
-        "app.revanced.android.gms.auth.api.identity.service.authorization.START",
+        "app.morphe.android.gms.auth.api.identity.service.authorization.START",
     "com.google.android.gms.auth.api.identity.service.credentialsaving.START" to
-        "app.revanced.android.gms.auth.api.identity.service.credentialsaving.START",
+        "app.morphe.android.gms.auth.api.identity.service.credentialsaving.START",
     "com.google.android.gms.auth.api.identity.service.signin.START" to
-        "app.revanced.android.gms.auth.api.identity.service.signin.START",
+        "app.morphe.android.gms.auth.api.identity.service.signin.START",
     "com.google.android.gms.auth.api.phone.service.InternalService.START" to
-        "app.revanced.android.gms.auth.api.phone.service.InternalService.START",
+        "app.morphe.android.gms.auth.api.phone.service.InternalService.START",
     "com.google.android.gms.auth.api.signin.service.START" to
-        "app.revanced.android.gms.auth.api.signin.service.START",
+        "app.morphe.android.gms.auth.api.signin.service.START",
     "com.google.android.gms.auth.be.appcert.AppCertService" to
-        "app.revanced.android.gms.auth.be.appcert.AppCertService",
+        "app.morphe.android.gms.auth.be.appcert.AppCertService",
     "com.google.android.gms.auth.blockstore.service.START" to
-        "app.revanced.android.gms.auth.blockstore.service.START",
+        "app.morphe.android.gms.auth.blockstore.service.START",
     "com.google.android.gms.auth.config.service.START" to
-        "app.revanced.android.gms.auth.config.service.START",
+        "app.morphe.android.gms.auth.config.service.START",
     "com.google.android.gms.auth.cryptauth.cryptauthservice.START" to
-        "app.revanced.android.gms.auth.cryptauth.cryptauthservice.START",
-    "com.google.android.gms.auth.GOOGLE_SIGN_IN" to "app.revanced.android.gms.auth.GOOGLE_SIGN_IN",
-    "com.google.android.gms.auth.login.LOGIN" to "app.revanced.android.gms.auth.login.LOGIN",
-    "com.google.android.gms.auth.service.START" to "app.revanced.android.gms.auth.service.START",
-    "com.google.android.gms.checkin.BIND_TO_SERVICE" to "app.revanced.android.gms.checkin.BIND_TO_SERVICE",
-    "com.google.android.gms.clearcut.service.START" to "app.revanced.android.gms.clearcut.service.START",
+        "app.morphe.android.gms.auth.cryptauth.cryptauthservice.START",
+    "com.google.android.gms.auth.GOOGLE_SIGN_IN" to "app.morphe.android.gms.auth.GOOGLE_SIGN_IN",
+    "com.google.android.gms.auth.login.LOGIN" to "app.morphe.android.gms.auth.login.LOGIN",
+    "com.google.android.gms.auth.service.START" to "app.morphe.android.gms.auth.service.START",
+    "com.google.android.gms.checkin.BIND_TO_SERVICE" to "app.morphe.android.gms.checkin.BIND_TO_SERVICE",
+    "com.google.android.gms.clearcut.service.START" to "app.morphe.android.gms.clearcut.service.START",
     "com.google.android.gms.common.account.CHOOSE_ACCOUNT" to
-        "app.revanced.android.gms.common.account.CHOOSE_ACCOUNT",
-    "com.google.android.gms.common.download.START" to "app.revanced.android.gms.common.download.START",
-    "com.google.android.gms.common.service.START" to "app.revanced.android.gms.common.service.START",
-    "com.google.android.gms.config.START" to "app.revanced.android.gms.config.START",
-    "com.google.android.gms.drive.ApiService.START" to "app.revanced.android.gms.drive.ApiService.START",
-    "com.google.android.gms.droidguard.service.START" to "app.revanced.android.gms.droidguard.service.START",
+        "app.morphe.android.gms.common.account.CHOOSE_ACCOUNT",
+    "com.google.android.gms.common.download.START" to "app.morphe.android.gms.common.download.START",
+    "com.google.android.gms.common.service.START" to "app.morphe.android.gms.common.service.START",
+    "com.google.android.gms.config.START" to "app.morphe.android.gms.config.START",
+    "com.google.android.gms.drive.ApiService.START" to "app.morphe.android.gms.drive.ApiService.START",
+    "com.google.android.gms.droidguard.service.START" to "app.morphe.android.gms.droidguard.service.START",
     "com.google.android.gms.fido.fido2.privileged.START" to
-        "app.revanced.android.gms.fido.fido2.privileged.START",
+        "app.morphe.android.gms.fido.fido2.privileged.START",
     "com.google.android.gms.fido.fido2.regular.START" to
-        "app.revanced.android.gms.fido.fido2.regular.START",
-    "com.google.android.gms.fonts.service.START" to "app.revanced.android.gms.fonts.service.START",
-    "com.google.android.gms.games.service.START" to "app.revanced.android.gms.games.service.START",
-    "com.google.android.gms.gass.START" to "app.revanced.android.gms.gass.START",
-    "com.google.android.gms.googlehelp.HELP" to "app.revanced.android.gms.googlehelp.HELP",
+        "app.morphe.android.gms.fido.fido2.regular.START",
+    "com.google.android.gms.fonts.service.START" to "app.morphe.android.gms.fonts.service.START",
+    "com.google.android.gms.games.service.START" to "app.morphe.android.gms.games.service.START",
+    "com.google.android.gms.gass.START" to "app.morphe.android.gms.gass.START",
+    "com.google.android.gms.googlehelp.HELP" to "app.morphe.android.gms.googlehelp.HELP",
     "com.google.android.gms.googlehelp.service.GoogleHelpService.START" to
-        "app.revanced.android.gms.googlehelp.service.GoogleHelpService.START",
-    "com.google.android.gms.identity.service.BIND" to "app.revanced.android.gms.identity.service.BIND",
-    "com.google.android.gms.instantapps.START" to "app.revanced.android.gms.instantapps.START",
+        "app.morphe.android.gms.googlehelp.service.GoogleHelpService.START",
+    "com.google.android.gms.identity.service.BIND" to "app.morphe.android.gms.identity.service.BIND",
+    "com.google.android.gms.instantapps.START" to "app.morphe.android.gms.instantapps.START",
     "com.google.android.gms.location.reporting.service.START" to
-        "app.revanced.android.gms.location.reporting.service.START",
+        "app.morphe.android.gms.location.reporting.service.START",
     "com.google.android.gms.locationsharing.api.START" to
-        "app.revanced.android.gms.locationsharing.api.START",
-    "com.google.android.gms.measurement.START" to "app.revanced.android.gms.measurement.START",
+        "app.morphe.android.gms.locationsharing.api.START",
+    "com.google.android.gms.measurement.START" to "app.morphe.android.gms.measurement.START",
     "com.google.android.gms.nearby.connection.service.START" to
-        "app.revanced.android.gms.nearby.connection.service.START",
+        "app.morphe.android.gms.nearby.connection.service.START",
     "com.google.android.gms.nearby.messages.service.NearbyMessagesService.START" to
-        "app.revanced.android.gms.nearby.messages.service.NearbyMessagesService.START",
+        "app.morphe.android.gms.nearby.messages.service.NearbyMessagesService.START",
     "com.google.android.gms.notifications.service.START" to
-        "app.revanced.android.gms.notifications.service.START",
-    "com.google.android.gms.people.service.START" to "app.revanced.android.gms.people.service.START",
-    "com.google.android.gms.phenotype.service.START" to "app.revanced.android.gms.phenotype.service.START",
-    "com.google.android.gms.safetynet.service.START" to "app.revanced.android.gms.safetynet.service.START",
-    "com.google.android.gms.signin.service.START" to "app.revanced.android.gms.signin.service.START",
-    "com.google.android.gms.tapandpay.service.BIND" to "app.revanced.android.gms.tapandpay.service.BIND",
-    "com.google.android.gms.update.START_API_SERVICE" to "app.revanced.android.gms.update.START_API_SERVICE",
-    "com.google.android.gms.update.START_SERVICE" to "app.revanced.android.gms.update.START_SERVICE",
-    "com.google.android.gms.wallet.service.BIND" to "app.revanced.android.gms.wallet.service.BIND",
-    "com.google.android.gms.wearable.BIND" to "app.revanced.android.gms.wearable.BIND",
-    "com.google.android.gms.wearable.DATA_CHANGED" to "app.revanced.android.gms.wearable.DATA_CHANGED",
-    "com.google.android.gsf.action.GET_GLS" to "app.revanced.android.gsf.action.GET_GLS",
-    "com.google.firebase.auth.api.gms.service.START" to "app.revanced.firebase.auth.api.gms.service.START",
-    "com.google.firebase.dynamiclinks.service.START" to "app.revanced.firebase.dynamiclinks.service.START",
-    "com.google.iid.TOKEN_REQUEST" to "app.revanced.iid.TOKEN_REQUEST",
-    "subscribedfeeds" to "app.revanced.android.gsf.subscribedfeeds",
+        "app.morphe.android.gms.notifications.service.START",
+    "com.google.android.gms.people.service.START" to "app.morphe.android.gms.people.service.START",
+    "com.google.android.gms.phenotype.service.START" to "app.morphe.android.gms.phenotype.service.START",
+    "com.google.android.gms.safetynet.service.START" to "app.morphe.android.gms.safetynet.service.START",
+    "com.google.android.gms.signin.service.START" to "app.morphe.android.gms.signin.service.START",
+    "com.google.android.gms.tapandpay.service.BIND" to "app.morphe.android.gms.tapandpay.service.BIND",
+    "com.google.android.gms.update.START_API_SERVICE" to "app.morphe.android.gms.update.START_API_SERVICE",
+    "com.google.android.gms.update.START_SERVICE" to "app.morphe.android.gms.update.START_SERVICE",
+    "com.google.android.gms.wallet.service.BIND" to "app.morphe.android.gms.wallet.service.BIND",
+    "com.google.android.gms.wearable.BIND" to "app.morphe.android.gms.wearable.BIND",
+    "com.google.android.gms.wearable.DATA_CHANGED" to "app.morphe.android.gms.wearable.DATA_CHANGED",
+    "com.google.android.gsf.action.GET_GLS" to "app.morphe.android.gsf.action.GET_GLS",
+    "com.google.iid.TOKEN_REQUEST" to "app.morphe.iid.TOKEN_REQUEST",
+    "subscribedfeeds" to "app.morphe.android.gsf.subscribedfeeds",
 )
 
 private val APP_PERMISSIONS = setOf(
@@ -215,7 +218,7 @@ private val ServiceCheckFingerprint = Fingerprint(
 @Suppress("unused")
 val googlePhotosGmsCoreSupportPatch = bytecodePatch(
     name = "GmsCore support",
-    description = "Adds MicroG/GmsCore support metadata for Google Photos.",
+    description = "Adds MicroG support metadata for Google Photos. Requires Morphe MicroG 8.0 or newer.",
     default = true,
 ) {
     compatibleWith(GOOGLE_PHOTOS_COMPATIBILITY)
@@ -313,12 +316,6 @@ val googlePhotosGmsCoreSupportPatch = bytecodePatch(
                         document.createElement("meta-data").apply {
                             setAttribute("android:name", "$GMS_CORE_PACKAGE.SPOOFED_PACKAGE_SIGNATURE")
                             setAttribute("android:value", "24bb24c05e47e0aefa68a58a766179d9b613a600")
-                        },
-                    )
-                    applicationNode.appendChild(
-                        document.createElement("meta-data").apply {
-                            setAttribute("android:name", "app.revanced.MICROG_PACKAGE_NAME")
-                            setAttribute("android:value", GMS_CORE_PACKAGE)
                         },
                     )
                 }
@@ -437,9 +434,9 @@ private fun transformContentUri(string: String): String? {
         authority == "com.google.android.libraries.photos.api.mars" -> resolvedMarsAuthority
         authority == LEGACY_MARS_AUTHORITY -> resolvedMarsAuthority
         authority == "com.google.android.gms" -> GMS_CORE_PACKAGE
-        authority == "com.google.android.gsf.gservices" -> "app.revanced.android.gsf.gservices"
-        authority == "com.google.settings" -> "app.revanced.settings"
-        authority == "subscribedfeeds" -> "app.revanced.android.gsf.subscribedfeeds"
+        authority == "com.google.android.gsf.gservices" -> "app.morphe.android.gsf.gservices"
+        authority == "com.google.settings" -> "app.morphe.settings"
+        authority == "subscribedfeeds" -> "app.morphe.android.gsf.subscribedfeeds"
         else -> return null
     }
 
