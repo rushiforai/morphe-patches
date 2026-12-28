@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.25.0-dev.1",
+  "version": "1.25.0",
   "patches": [
     {
       "name": "AAAD Premium",
@@ -1877,12 +1877,12 @@
           "signatures": null,
           "targets": [
             {
-              "version": "26.45.0",
+              "version": "26.48.0",
               "versionCodes": {
-                "ARM64_V8A": 2945440,
-                "ARMEABI_V7A": 2945440,
-                "X86_64": 2945440,
-                "X86": 2945440
+                "ARM64_V8A": 2966390,
+                "ARMEABI_V7A": 2966390,
+                "X86_64": 2966390,
+                "X86": 2966390
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4088,12 +4088,12 @@
           "signatures": null,
           "targets": [
             {
-              "version": "26.45.0",
+              "version": "26.48.0",
               "versionCodes": {
-                "ARM64_V8A": 2945440,
-                "ARMEABI_V7A": 2945440,
-                "X86_64": 2945440,
-                "X86": 2945440
+                "ARM64_V8A": 2966390,
+                "ARMEABI_V7A": 2966390,
+                "X86_64": 2966390,
+                "X86": 2966390
               },
               "isExperimental": false,
               "minSdk": null,

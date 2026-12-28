@@ -1,3 +1,15 @@
+## [1.25.0](https://github.com/rushiforai/morphe-patches/compare/v1.24.0...v1.25.0) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **batteryguru:** support 2.5.1.5 ([168dee8](https://github.com/rushiforai/morphe-patches/commit/168dee868de2253745aa6e21a4f117dbcd302ae9))
+* **microg:** Rename "GmsCore support" patch to "MicroG support" ([9d7c28f](https://github.com/rushiforai/morphe-patches/commit/9d7c28f79242423fa8ac62c1ba98d385fbf238ff))
+
+### ✨ New Features
+
+* **life360:** support 26.48.0 (2966390) ([d0f5d63](https://github.com/rushiforai/morphe-patches/commit/d0f5d637dff1069437c464923db42a40c101c00a))
+* **microg:** Use Morphe MicroG 8.0 with package name `app.morphe.android.gms` ([3a97e31](https://github.com/rushiforai/morphe-patches/commit/3a97e312d73b2c341860073353b8090b0f57d53e))
+
 ## [1.25.0-dev.1](https://github.com/rushiforai/morphe-patches/compare/v1.24.0...v1.25.0-dev.1) (2026-12-28)
 
 ### 🐛 Bug Fixes
