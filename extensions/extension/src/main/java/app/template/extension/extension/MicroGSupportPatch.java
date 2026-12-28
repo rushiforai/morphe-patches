@@ -3,25 +3,26 @@ package app.template.extension.extension;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.util.Log;
 import android.widget.Toast;
 
 /**
- * Runtime GmsCore support hooks, injected into the patched app.
+ * Runtime MicroG support hooks, injected into the patched app.
  *
- * Three methods are patched at build time by gmsCorePatch:
+ * Three methods are patched at build time by microGSupportPatch:
  *  - getOriginalPackageName() → returns the original Google package name
  *  - getGmsCoreVendorGroupId() → returns the user-selected GmsCore vendor
  *  - checkGmsCore() → called from Application.onCreate() to verify MicroG is running
  */
 @SuppressWarnings("unused")
-public class GmsCoreSupportPatch {
+public class MicroGSupportPatch {
 
     private static String getOriginalPackageName() {
         return null; // Patched at build time to return the original package name.
     }
 
     private static String getGmsCoreVendorGroupId() {
-        return "app.revanced"; // Patched at build time to return the user-selected vendor.
+        return "app.morphe"; // Patched at build time to return the user-selected vendor.
     }
 
     /**
@@ -54,7 +55,9 @@ public class GmsCoreSupportPatch {
                         Toast.LENGTH_LONG
                 ).show();
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ex) {
+            Log.e("MicroGSupportPatch", "checkGmsCore failure", ex);
+        }
     }
 
     public static void checkGmsCore(Activity activity) {

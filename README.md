@@ -349,6 +349,7 @@ Refer to [Morphe Documentation](https://github.com/MorpheApp/morphe-documentatio
 
 ### Help, why can't I log in with my Google account? Why doesn't Google Drive work?
 MicroG integration is needed for features that require Google Play Services.
+Patches use [Morphe MicroG](https://morphe.software/microg) 8.0 or newer (`app.morphe.android.gms`). Apps patched for MicroG 7 or older must be patched again.
 Patched apps are re-signed, which breaks Google Play Services authentication. This is a known limitation for all patched apps.
 
 ### What APK version or format should I use?
